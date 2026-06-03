@@ -1,0 +1,86 @@
+"use client";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ArrowLeftRight } from "lucide-react";
+
+interface Hotel { id: number; name: string; price: number; score: number; img: string | null; }
+
+interface Props {
+  selected: Hotel[];
+  onRemove: (id: number) => void;
+  onCompare: () => void;
+  onClear: () => void;
+}
+
+export default function CompareBar({ selected, onRemove, onCompare, onClear }: Props) {
+  return (
+    <AnimatePresence>
+      {selected.length > 0 && (
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+          className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4"
+        >
+          <div className="max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-2xl"
+            style={{ background: "var(--slate)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            <div className="flex items-center gap-4 px-6 py-4">
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <ArrowLeftRight size={18} color="var(--gold)" />
+                <span className="text-sm font-ui font-700 text-white">Karşılaştır</span>
+              </div>
+
+              <div className="flex-1 flex items-center gap-3">
+                {[0, 1].map(i => (
+                  <motion.div key={i} layout className="flex-1">
+                    {selected[i] ? (
+                      <motion.div
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl"
+                        style={{ background: "rgba(255,255,255,0.1)" }}
+                      >
+                        {selected[i].img && (
+                          <img src={selected[i].img!} className="w-8 h-8 rounded-lg object-cover flex-shrink-0" />
+                        )}
+                        <span className="text-sm text-white font-medium truncate flex-1">{selected[i].name}</span>
+                        <button onClick={() => onRemove(selected[i].id)} className="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+                          <X size={14} color="#fff" />
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <div className="flex items-center justify-center px-3 py-2 rounded-xl text-sm"
+                        style={{ border: "1.5px dashed rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.4)" }}>
+                        {i === 0 ? "1. oteli seçin" : "2. oteli seçin"}
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <button onClick={onClear} className="text-xs font-ui opacity-50 hover:opacity-80 text-white transition-opacity">
+                  Temizle
+                </button>
+                <motion.button
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={onCompare}
+                  disabled={selected.length < 2}
+                  className="px-6 py-2.5 rounded-xl text-sm font-ui font-700 transition-all"
+                  style={{
+                    background: selected.length >= 2 ? "var(--rust)" : "rgba(255,255,255,0.1)",
+                    color: "#fff",
+                    opacity: selected.length < 2 ? 0.5 : 1,
+                  }}
+                >
+                  Karşılaştır →
+                </motion.button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

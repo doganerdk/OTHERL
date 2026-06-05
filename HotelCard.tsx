@@ -1,80 +1,68 @@
 "use client";
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Hotel, Sun, Moon, Globe, Heart } from "lucide-react";
-import { useTheme } from "./ThemeProvider";
-import { useLang } from "./LangContext";
-import { T } from "@/lib/i18n";
+import { ArrowLeftRight } from "lucide-react";
+import type { Hotel } from "@/lib/hotels";
 
-interface Props { favCount: number; onShowFavs: () => void; }
+interface Props {
+  selected: Hotel[];
+  onRemove: (id: string) => void;
+  onCompare: () => void;
+  onClear: () => void;
+}
 
-export default function Navbar({ favCount, onShowFavs }: Props) {
-  const { theme, toggle } = useTheme();
-  const { lang, setLang } = useLang();
-  const t = T[lang];
-  const dark = theme === "dark";
-
+export default function CompareBar({ selected, onRemove, onCompare, onClear }: Props) {
   return (
-    <motion.nav
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-16"
-      style={{
-        background: dark ? "rgba(15,17,23,0.95)" : "rgba(10,10,15,0.92)",
-        backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}
-    >
-      {/* Logo */}
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "#c94b2a" }}>
-          <Hotel size={16} color="#fff" />
-        </div>
-        <span className="font-ui font-800 text-white text-lg tracking-tight">
-          Otel<span style={{ color: "#c9a84c" }}>Karşı</span>
-        </span>
-      </div>
-
-      {/* Right controls */}
-      <div className="flex items-center gap-2">
-        {/* Favorites */}
-        <button onClick={onShowFavs}
-          className="relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all"
-          style={{ color: "rgba(255,255,255,0.65)", fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
-          onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-          onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.65)")}>
-          <Heart size={15} />
-          <span className="hidden md:inline">{t.favorites}</span>
-          <AnimatePresence>
-            {favCount > 0 && (
-              <motion.span key={favCount} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                className="absolute -top-1 -right-1 w-5 h-5 rounded-full text-xs font-bold text-white flex items-center justify-center"
-                style={{ background: "#c94b2a", fontFamily: "'Syne', sans-serif" }}>
-                {favCount}
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </button>
-
-        {/* Lang toggle */}
-        <button onClick={() => setLang(lang === "tr" ? "en" : "tr")}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all"
-          style={{ color: "rgba(255,255,255,0.65)", fontFamily: "'Syne', sans-serif", fontWeight: 600,
-            background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
-          onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.12)")}
-          onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.06)")}>
-          <Globe size={13} />
-          {lang === "tr" ? "EN" : "TR"}
-        </button>
-
-        {/* Dark mode */}
-        <motion.button whileTap={{ scale: 0.9 }} onClick={toggle}
-          className="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
-          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.75)" }}>
-          {dark ? <Sun size={15} /> : <Moon size={15} />}
-        </motion.button>
-      </div>
-    </motion.nav>
+    <AnimatePresence>
+      {selected.length > 0 && (
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-5">
+          <div className="max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl"
+            style={{ background: "#1e2d40", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div className="flex items-center gap-4 px-6 py-4">
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <ArrowLeftRight size={16} color="#c9a84c" />
+                <span className="text-sm font-bold text-white" style={{ fontFamily: "'Syne', sans-serif" }}>Karşılaştır</span>
+              </div>
+              <div className="flex-1 flex items-center gap-3">
+                {[0, 1].map(i => (
+                  <div key={i} className="flex-1">
+                    {selected[i] ? (
+                      <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl"
+                        style={{ background: "rgba(255,255,255,0.1)" }}>
+                        <img src={selected[i].img} className="w-7 h-7 rounded-lg object-cover flex-shrink-0" alt="" />
+                        <span className="text-sm text-white font-medium truncate flex-1"
+                          style={{ fontFamily: "'DM Sans', sans-serif" }}>{selected[i].name}</span>
+                        <button onClick={() => onRemove(selected[i].id)} className="opacity-50 hover:opacity-100 transition-opacity text-white text-base leading-none">×</button>
+                      </motion.div>
+                    ) : (
+                      <div className="flex items-center justify-center px-3 py-2 rounded-xl text-sm"
+                        style={{ border: "1.5px dashed rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.35)", fontFamily: "'Syne', sans-serif" }}>
+                        {i === 0 ? "1. otel" : "2. otel"}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <button onClick={onClear} className="text-xs opacity-40 hover:opacity-70 text-white transition-opacity"
+                  style={{ fontFamily: "'Syne', sans-serif" }}>Temizle</button>
+                <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                  onClick={onCompare} disabled={selected.length < 2}
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-white"
+                  style={{ background: selected.length >= 2 ? "#c94b2a" : "rgba(255,255,255,0.08)",
+                    opacity: selected.length < 2 ? 0.5 : 1, fontFamily: "'Syne', sans-serif" }}>
+                  Karşılaştır →
+                </motion.button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

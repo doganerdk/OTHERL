@@ -1,92 +1,116 @@
-"use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { MapPin, Calendar, Users, Search } from "lucide-react";
-
-interface Props {
-  onSearch: (params: { destination: string; checkin: string; checkout: string; adults: string }) => void;
-  loading: boolean;
+export interface Hotel {
+  id: string;
+  tripadvisorKey: string;
+  name: string;
+  city: string;
+  area: string;
+  stars: number;
+  score: number;
+  scoreWord: string;
+  reviewCount: number;
+  img: string;
+  tags: string[];
+  amenities: string[];
+  description: string;
+  checkin: string;
+  checkout: string;
 }
 
-export default function SearchBar({ onSearch, loading }: Props) {
-  const [destination, setDestination] = useState("Antalya");
-  const [checkin, setCheckin] = useState("2025-07-10");
-  const [checkout, setCheckout] = useState("2025-07-14");
-  const [adults, setAdults] = useState("2");
-
-  return (
-    <div className="w-full max-w-4xl mx-auto px-4">
-      <motion.div
-        initial={{ y: 30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-2xl overflow-hidden shadow-2xl"
-        style={{ background: "rgba(255,255,255,0.97)", border: "1px solid rgba(255,255,255,0.3)" }}
-      >
-        <div className="flex flex-col md:flex-row">
-          {/* Destination */}
-          <div className="flex-1 flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
-            <MapPin size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
-            <div className="flex-1">
-              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Nereye?</div>
-              <input
-                value={destination}
-                onChange={e => setDestination(e.target.value)}
-                placeholder="Şehir veya otel..."
-                className="w-full outline-none text-sm font-medium bg-transparent"
-                style={{ color: "var(--ink)" }}
-              />
-            </div>
-          </div>
-          {/* Check-in */}
-          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
-            <Calendar size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
-            <div>
-              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Giriş</div>
-              <input type="date" value={checkin} onChange={e => setCheckin(e.target.value)}
-                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }} />
-            </div>
-          </div>
-          {/* Check-out */}
-          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
-            <Calendar size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
-            <div>
-              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Çıkış</div>
-              <input type="date" value={checkout} onChange={e => setCheckout(e.target.value)}
-                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }} />
-            </div>
-          </div>
-          {/* Guests */}
-          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
-            <Users size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
-            <div>
-              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Misafir</div>
-              <select value={adults} onChange={e => setAdults(e.target.value)}
-                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }}>
-                {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} Kişi</option>)}
-              </select>
-            </div>
-          </div>
-          {/* Search button */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onSearch({ destination, checkin, checkout, adults })}
-            disabled={loading}
-            className="flex items-center justify-center gap-2 px-8 py-4 font-ui font-700 text-white text-sm tracking-wide transition-all"
-            style={{ background: loading ? "var(--muted)" : "var(--rust)", minWidth: 140 }}
-          >
-            {loading ? (
-              <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}>
-                <Search size={18} />
-              </motion.div>
-            ) : (
-              <Search size={18} />
-            )}
-            {loading ? "Aranıyor…" : "Ara"}
-          </motion.button>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
+export const HOTELS: Hotel[] = [
+  {
+    id: "rixos-belek",
+    tripadvisorKey: "g297930-d289296",
+    name: "Rixos Premium Belek",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 9.4, scoreWord: "Mükemmel", reviewCount: 4821,
+    img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=700&q=85",
+    tags: ["Ultra Her Şey Dahil", "Lüks", "Özel Plaj"],
+    amenities: ["Özel Plaj", "Aquapark", "7 Havuz", "Spa", "Golf", "10+ Restoran", "Wi-Fi", "Otopark"],
+    description: "Belek'in incisi Rixos Premium, ultra her şey dahil konsepti ve eşsiz Akdeniz manzarasıyla unutulmaz bir tatil vaat ediyor.",
+    checkin: "15:00", checkout: "12:00",
+  },
+  {
+    id: "regnum-carya",
+    tripadvisorKey: "g297930-d301702",
+    name: "Regnum Carya Golf & Spa",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 9.2, scoreWord: "Mükemmel", reviewCount: 2341,
+    img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=700&q=85",
+    tags: ["Golf", "Spa", "Her Şey Dahil"],
+    amenities: ["18 Delik Golf Sahası", "Thalasso Spa", "6 Havuz", "8 Restoran", "Plaj", "Wi-Fi", "Otopark"],
+    description: "Dünya standartlarındaki golf sahası ve Thalasso Spa'sıyla spor ve dinlenmeyi bir arada sunan eşsiz resort.",
+    checkin: "14:00", checkout: "11:00",
+  },
+  {
+    id: "titanic-mardan",
+    tripadvisorKey: "g297930-d291418",
+    name: "Titanic Mardan Palace",
+    city: "Antalya", area: "Lara",
+    stars: 5, score: 9.0, scoreWord: "Harika", reviewCount: 3102,
+    img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=700&q=85",
+    tags: ["Her Şey Dahil", "Plaj", "Sanat"],
+    amenities: ["Özel Plaj", "3 Havuz", "Aquapark", "Spa", "9 Restoran", "Sanat Galerisi", "Wi-Fi"],
+    description: "Lara sahilinin simgesi Mardan Palace, eşsiz mimarisi ve olağanüstü sanat koleksiyonuyla bir otel değil, bir deneyim.",
+    checkin: "15:00", checkout: "12:00",
+  },
+  {
+    id: "delphin-imperial",
+    tripadvisorKey: "g297930-d464595",
+    name: "Delphin Imperial Hotel",
+    city: "Antalya", area: "Lara",
+    stars: 5, score: 8.8, scoreWord: "Harika", reviewCount: 1987,
+    img: "https://images.unsplash.com/photo-1601918774946-25832a4be0d6?w=700&q=85",
+    tags: ["Her Şey Dahil", "Aquapark", "Aile Dostu"],
+    amenities: ["Aquapark", "Çocuk Kulübü", "Animasyon", "5 Havuz", "Plaj", "7 Restoran", "Wi-Fi", "Otopark"],
+    description: "Aileler için tasarlanmış dev aquapark ve çocuk kulübüyle çocukların bayılacağı, ebeveynlerin nefes alacağı bir cennet.",
+    checkin: "14:00", checkout: "12:00",
+  },
+  {
+    id: "susesi-luxury",
+    tripadvisorKey: "g297930-d580310",
+    name: "Susesi Luxury Resort",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 9.1, scoreWord: "Mükemmel", reviewCount: 1243,
+    img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=700&q=85",
+    tags: ["Wellness", "Thalasso Spa", "Sakin"],
+    amenities: ["Thalasso Spa", "Wellness Merkezi", "3 Havuz", "Bahçe", "4 Restoran", "Pilates", "Wi-Fi", "Otopark"],
+    description: "Türkiye'nin en ünlü Thalasso Spa merkezlerinden biriyle gerçek bir wellness tatili sunan huzurlu lüks resort.",
+    checkin: "15:00", checkout: "11:00",
+  },
+  {
+    id: "cornelia-diamond",
+    tripadvisorKey: "g297930-d572507",
+    name: "Cornelia Diamond Golf Resort",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 9.3, scoreWord: "Mükemmel", reviewCount: 2765,
+    img: "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=700&q=85",
+    tags: ["Golf", "Her Şey Dahil", "Lüks"],
+    amenities: ["2 Golf Sahası", "Spa", "6 Havuz", "Özel Plaj", "9 Restoran", "Casino", "Wi-Fi", "Otopark"],
+    description: "İki dünya klasmanında golf sahası ve görkemli deniz manzarasıyla Belek'in en prestijli adreslerinden biri.",
+    checkin: "15:00", checkout: "12:00",
+  },
+  {
+    id: "ela-quality",
+    tripadvisorKey: "g297930-d289318",
+    name: "Ela Quality Resort",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 8.9, scoreWord: "Harika", reviewCount: 3456,
+    img: "https://images.unsplash.com/photo-1615880484746-a134be9a6ecf?w=700&q=85",
+    tags: ["Her Şey Dahil", "Spor", "Aktif"],
+    amenities: ["Aquapark", "Spor Merkezi", "5 Havuz", "Plaj", "8 Restoran", "Tenis", "Wi-Fi", "Otopark"],
+    description: "Geniş spor tesisleri ve canlı animasyon programlarıyla aktif tatil arayanlar için ideal Belek adresi.",
+    checkin: "14:00", checkout: "12:00",
+  },
+  {
+    id: "calista-luxury",
+    tripadvisorKey: "g297930-d289297",
+    name: "Calista Luxury Resort",
+    city: "Antalya", area: "Belek",
+    stars: 5, score: 9.0, scoreWord: "Harika", reviewCount: 1876,
+    img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=700&q=85",
+    tags: ["Her Şey Dahil", "Romantik", "Spa"],
+    amenities: ["Romantik Spa", "4 Havuz", "Özel Plaj", "6 Restoran", "Hammam", "Wi-Fi", "Otopark"],
+    description: "Çiftler için tasarlanmış romantik atmosferi ve kişiselleştirilmiş hizmetiyle balayı ve özel tatillerin adresi.",
+    checkin: "15:00", checkout: "12:00",
+  },
+];

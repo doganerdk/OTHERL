@@ -83,3 +83,23 @@ input[type=checkbox] { accent-color: var(--rust); }
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-8px); }
 }
+
+/* ─── Dark mode ─────────────────────────────────── */
+[data-theme="dark"] {
+  --paper: #0f1117;
+  --card: #181c27;
+  --cream: #1e2330;
+  --border: #2a3040;
+  --ink: #f0ece4;
+  --muted: #7a8095;
+}
+
+[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+[data-theme="dark"] .hotel-card-bg { background: #181c27 !important; }
+
+/* smooth theme transitions */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+}
+/* but NOT transforms/opacity (would break animations) */
+.no-transition { transition: none !important; }

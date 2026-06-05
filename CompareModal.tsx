@@ -1,77 +1,92 @@
 "use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { SlidersHorizontal } from "lucide-react";
+import { MapPin, Calendar, Users, Search } from "lucide-react";
 
-interface Filters {
-  maxPrice: number;
-  stars: number[];
-  minScore: number;
+interface Props {
+  onSearch: (params: { destination: string; checkin: string; checkout: string; adults: string }) => void;
+  loading: boolean;
 }
 
-interface Props { filters: Filters; onChange: (f: Filters) => void; }
-
-export default function FilterSidebar({ filters, onChange }: Props) {
-  const starOptions = [3, 4, 5];
-  const scoreOptions = [{ label: "Tümü", val: 0 }, { label: "7+", val: 7 }, { label: "8+", val: 8 }, { label: "9+", val: 9 }];
+export default function SearchBar({ onSearch, loading }: Props) {
+  const [destination, setDestination] = useState("Antalya");
+  const [checkin, setCheckin] = useState("2025-07-10");
+  const [checkout, setCheckout] = useState("2025-07-14");
+  const [adults, setAdults] = useState("2");
 
   return (
-    <motion.aside
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.2, duration: 0.5 }}
-      className="w-64 flex-shrink-0 space-y-4"
-    >
-      <div className="flex items-center gap-2 mb-2">
-        <SlidersHorizontal size={16} style={{ color: "var(--rust)" }} />
-        <span className="font-ui font-700 text-sm uppercase tracking-wider" style={{ color: "var(--ink)" }}>Filtreler</span>
-      </div>
-
-      {/* Price */}
-      <div className="rounded-2xl p-5" style={{ background: "#fff", border: "1px solid var(--border)" }}>
-        <div className="text-xs font-ui font-700 uppercase tracking-widest mb-4" style={{ color: "var(--muted)" }}>Maks. Gecelik Fiyat</div>
-        <input type="range" min={500} max={10000} step={100} value={filters.maxPrice}
-          onChange={e => onChange({ ...filters, maxPrice: parseInt(e.target.value) })} />
-        <div className="flex justify-between mt-2">
-          <span className="text-xs" style={{ color: "var(--muted)" }}>₺500</span>
-          <span className="text-sm font-ui font-700" style={{ color: "var(--rust)" }}>₺{filters.maxPrice.toLocaleString("tr-TR")}</span>
+    <div className="w-full max-w-4xl mx-auto px-4">
+      <motion.div
+        initial={{ y: 30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.4, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="rounded-2xl overflow-hidden shadow-2xl"
+        style={{ background: "rgba(255,255,255,0.97)", border: "1px solid rgba(255,255,255,0.3)" }}
+      >
+        <div className="flex flex-col md:flex-row">
+          {/* Destination */}
+          <div className="flex-1 flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
+            <MapPin size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
+            <div className="flex-1">
+              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Nereye?</div>
+              <input
+                value={destination}
+                onChange={e => setDestination(e.target.value)}
+                placeholder="Şehir veya otel..."
+                className="w-full outline-none text-sm font-medium bg-transparent"
+                style={{ color: "var(--ink)" }}
+              />
+            </div>
+          </div>
+          {/* Check-in */}
+          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
+            <Calendar size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
+            <div>
+              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Giriş</div>
+              <input type="date" value={checkin} onChange={e => setCheckin(e.target.value)}
+                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }} />
+            </div>
+          </div>
+          {/* Check-out */}
+          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
+            <Calendar size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
+            <div>
+              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Çıkış</div>
+              <input type="date" value={checkout} onChange={e => setCheckout(e.target.value)}
+                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }} />
+            </div>
+          </div>
+          {/* Guests */}
+          <div className="flex items-center gap-3 px-5 py-4 border-b md:border-b-0 md:border-r" style={{ borderColor: "var(--border)" }}>
+            <Users size={18} style={{ color: "var(--rust)", flexShrink: 0 }} />
+            <div>
+              <div className="text-xs font-ui font-600 uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>Misafir</div>
+              <select value={adults} onChange={e => setAdults(e.target.value)}
+                className="outline-none text-sm font-medium bg-transparent" style={{ color: "var(--ink)" }}>
+                {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} Kişi</option>)}
+              </select>
+            </div>
+          </div>
+          {/* Search button */}
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onSearch({ destination, checkin, checkout, adults })}
+            disabled={loading}
+            className="flex items-center justify-center gap-2 px-8 py-4 font-ui font-700 text-white text-sm tracking-wide transition-all"
+            style={{ background: loading ? "var(--muted)" : "var(--rust)", minWidth: 140 }}
+          >
+            {loading ? (
+              <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}>
+                <Search size={18} />
+              </motion.div>
+            ) : (
+              <Search size={18} />
+            )}
+            {loading ? "Aranıyor…" : "Ara"}
+          </motion.button>
         </div>
-      </div>
-
-      {/* Stars */}
-      <div className="rounded-2xl p-5" style={{ background: "#fff", border: "1px solid var(--border)" }}>
-        <div className="text-xs font-ui font-700 uppercase tracking-widest mb-4" style={{ color: "var(--muted)" }}>Yıldız Sayısı</div>
-        <div className="flex flex-wrap gap-2">
-          {starOptions.map(s => {
-            const active = filters.stars.includes(s);
-            return (
-              <motion.button key={s} whileTap={{ scale: 0.92 }}
-                onClick={() => onChange({ ...filters, stars: active ? filters.stars.filter(x => x !== s) : [...filters.stars, s] })}
-                className="px-3 py-1.5 rounded-xl text-sm font-ui font-600 transition-all"
-                style={{ background: active ? "var(--rust)" : "var(--cream)", color: active ? "#fff" : "var(--ink)", border: `1.5px solid ${active ? "var(--rust)" : "var(--border)"}` }}>
-                {"★".repeat(s)}
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Min score */}
-      <div className="rounded-2xl p-5" style={{ background: "#fff", border: "1px solid var(--border)" }}>
-        <div className="text-xs font-ui font-700 uppercase tracking-widest mb-4" style={{ color: "var(--muted)" }}>Minimum Puan</div>
-        <div className="grid grid-cols-2 gap-2">
-          {scoreOptions.map(opt => {
-            const active = filters.minScore === opt.val;
-            return (
-              <motion.button key={opt.val} whileTap={{ scale: 0.92 }}
-                onClick={() => onChange({ ...filters, minScore: opt.val })}
-                className="py-2 rounded-xl text-sm font-ui font-700 transition-all"
-                style={{ background: active ? "var(--slate)" : "var(--cream)", color: active ? "#fff" : "var(--ink)", border: `1.5px solid ${active ? "var(--slate)" : "var(--border)"}` }}>
-                {opt.label}
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-    </motion.aside>
+      </motion.div>
+    </div>
   );
 }
